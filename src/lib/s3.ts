@@ -9,6 +9,19 @@ import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 import config from "@/lib/config";
 
+/**
+ * aws-sdk v2 accepted a bare host (e.g. `cellar-c2.services.clever-cloud.com`)
+ * and defaulted to https, but v3 parses the endpoint with `new URL()` and
+ * throws `TypeError: Invalid URL` on every call. Production S3_HOST is a bare
+ * host, so default the scheme to https as v2 did.
+ */
+export function normalizeS3Endpoint(host: string): string {
+  const trimmed = host.trim();
+  return /^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed)
+    ? trimmed
+    : `https://${trimmed}`;
+}
+
 function createS3Client(): S3Client | undefined {
   try {
     if (
@@ -21,9 +34,15 @@ function createS3Client(): S3Client | undefined {
     }
     return new S3Client({
       region: config.S3_REGION,
-      endpoint: config.S3_HOST,
+      endpoint: normalizeS3Endpoint(config.S3_HOST),
       // Custom S3-compatible endpoint (e.g. OVH / Scalingo) requires path-style addressing
       forcePathStyle: true,
+      // Since v3.729 the SDK adds CRC32 checksums by default, including in
+      // presigned PUT URLs (x-amz-checksum-crc32 of an empty body), which
+      // S3-compatible providers like Clever Cloud Cellar may reject. Only send
+      // checksums when the operation requires them, as v2 did.
+      requestChecksumCalculation: "WHEN_REQUIRED",
+      responseChecksumValidation: "WHEN_REQUIRED",
       credentials: {
         accessKeyId: config.S3_KEY_ID,
         secretAccessKey: config.S3_KEY_SECRET,
