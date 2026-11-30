@@ -174,6 +174,25 @@ describe("s3 client (migrated to @aws-sdk/client-s3)", () => {
     });
   });
 
+  describe("normalizeS3Endpoint", () => {
+    it("adds https:// to a bare host (aws-sdk v2 behaviour)", () => {
+      const { normalizeS3Endpoint } = loadModule();
+      expect(
+        normalizeS3Endpoint("cellar-c2.services.clever-cloud.com"),
+      ).to.equal("https://cellar-c2.services.clever-cloud.com");
+    });
+
+    it("keeps an explicit scheme", () => {
+      const { normalizeS3Endpoint } = loadModule();
+      expect(normalizeS3Endpoint("https://s3.example.com")).to.equal(
+        "https://s3.example.com",
+      );
+      expect(normalizeS3Endpoint("http://localhost:9000")).to.equal(
+        "http://localhost:9000",
+      );
+    });
+  });
+
   describe("getAvatarUrl", () => {
     it("returns the member avatar API url when the image exists", async () => {
       sendStub.resolves({
@@ -188,5 +207,53 @@ describe("s3 client (migrated to @aws-sdk/client-s3)", () => {
       const url = await mod.getAvatarUrl("ada");
       expect(url).to.equal(undefined);
     });
+  });
+});
+
+// Real SDK, no network: presigning is computed locally. The mocked suite above
+// could not catch the v3 regression where a bare S3_HOST made every call throw
+// `TypeError: Invalid URL` (issue #1646).
+describe("s3 client with the real @aws-sdk/client-s3", () => {
+  function loadWithHost(host: string) {
+    return proxyquire("./s3", {
+      "@/lib/config": {
+        default: {
+          S3_HOST: host,
+          S3_REGION: "US",
+          S3_KEY_ID: "test-key",
+          S3_KEY_SECRET: "test-secret",
+          S3_BUCKET: "test-bucket",
+        },
+        __esModule: true,
+        "@noCallThru": true,
+      },
+    });
+  }
+
+  it("presigns a PUT url when S3_HOST has no scheme", async () => {
+    const { getPutSignedUrl } = loadWithHost(
+      "cellar-c2.services.clever-cloud.com",
+    );
+    const url = new URL(
+      await getPutSignedUrl("members/ada/avatar.jpg", {
+        contentType: "image/jpeg",
+      }),
+    );
+    expect(url.origin + url.pathname).to.equal(
+      "https://cellar-c2.services.clever-cloud.com/test-bucket/members/ada/avatar.jpg",
+    );
+  });
+
+  it("does not put a default checksum in the presigned PUT url", async () => {
+    const { getPutSignedUrl } = loadWithHost("https://s3.example.com");
+    const url = new URL(
+      await getPutSignedUrl("members/ada/avatar.jpg", {
+        contentType: "image/jpeg",
+      }),
+    );
+    expect(url.searchParams.has("x-amz-checksum-crc32")).to.equal(false);
+    expect(url.searchParams.has("x-amz-sdk-checksum-algorithm")).to.equal(
+      false,
+    );
   });
 });
