@@ -12,6 +12,10 @@ import { apiKeyPerimeterOptions } from "@/lib/api-keys/perimeterOptions";
 import { listPersonalApiKeys } from "@/lib/kysely/queries/apiKeys";
 import { getUserChecklists } from "@/lib/checklists/getUserChecklists";
 import {
+  canSeeHiddenMissions,
+  withoutHiddenMissions,
+} from "@/lib/members/hiddenMissions";
+import {
   getUserStartups,
   getUserIncubators,
   getUserBasicInfo,
@@ -99,6 +103,16 @@ export async function buildMemberPageProps({
     session.user,
   );
 
+  // Filtre a l'affichage seulement : les controles de droits (equipe
+  // d'incubateur, missions en cours) continuent de voir toutes les missions.
+  const visible = (await canSeeHiddenMissions({
+    isCurrentUser,
+    memberUuid: dbUser.uuid,
+    sessionUser: session.user,
+  }))
+    ? { missions: baseInfo.missions, startups }
+    : withoutHiddenMissions(baseInfo.missions, startups);
+
   return {
     isAdmin,
     isCurrentUser,
@@ -111,9 +125,9 @@ export async function buildMemberPageProps({
     isExpired: user.isExpired,
     avatar,
     changes,
-    userInfos: baseInfo,
+    userInfos: { ...baseInfo, missions: visible.missions },
     matrixId: matrixAccount?.matrix_id,
-    startups,
+    startups: visible.startups,
     onboarding,
     offboarding,
     incubators,

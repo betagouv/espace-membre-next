@@ -335,6 +335,10 @@ export const BaseInfoUpdate = (props: BaseInfoUpdateProps) => {
             missionArrayKey="member.missions"
             startupOptions={props.startupOptions}
             errors={errors.member?.missions || []}
+            // Cet ecran n'est ouvert qu'a la personne et a ceux qui peuvent
+            // modifier toute sa fiche : ceux-la memes qui voient les missions
+            // masquees.
+            canHideMissions
           />
           <h2>
             {isCurrentUser

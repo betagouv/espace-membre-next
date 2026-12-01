@@ -225,9 +225,12 @@ async function updateMemberMissions(
           trx,
         );
       } else {
+        // Masquer une mission se fait depuis la fiche complete (la personne,
+        // les admins, les equipes d'incubateur), pas depuis cet ecran.
+        const { is_hidden: _isHidden, ...newMission } = mission;
         await createMission(
           {
-            ...mission,
+            ...newMission,
             user_id: memberUuid,
             startups: mission.startups,
           },

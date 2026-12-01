@@ -1,5 +1,6 @@
 import { routes } from "@/lib/routes";
 import { fr } from "@codegouvfr/react-dsfr/fr";
+import Badge from "@codegouvfr/react-dsfr/Badge";
 import Table from "@codegouvfr/react-dsfr/Table";
 import Tag from "@codegouvfr/react-dsfr/Tag";
 import { format } from "date-fns";
@@ -22,6 +23,7 @@ export const MemberMissions = ({
           return {
             start: m.start,
             end: m.end,
+            isHidden: !!m.is_hidden,
             uuid: s,
             name: startup?.name,
             url: startup?.uuid
@@ -35,6 +37,7 @@ export const MemberMissions = ({
           {
             start: m.start,
             end: m.end,
+            isHidden: !!m.is_hidden,
             uuid: "",
             name: userInfos.teams?.length
               ? userInfos.teams.map((t) => `${t.ghid}`).join(",")
@@ -57,15 +60,22 @@ export const MemberMissions = ({
         headers={["Startup", "Début", "Fin"]}
         data={missions.map((mission) => [
           mission ? (
-            <Tag
-              key="startup"
-              className={fr.cx("fr-mr-1v")}
-              linkProps={{
-                href: mission.url,
-              }}
-            >
-              {mission.name || "inconnue"}
-            </Tag>
+            <>
+              <Tag
+                key="startup"
+                className={fr.cx("fr-mr-1v")}
+                linkProps={{
+                  href: mission.url,
+                }}
+              >
+                {mission.name || "inconnue"}
+              </Tag>
+              {mission.isHidden && (
+                <Badge small noIcon severity="info">
+                  Masquée
+                </Badge>
+              )}
+            </>
           ) : (
             "-"
           ),
