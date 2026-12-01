@@ -1,3 +1,6 @@
+import fs from "fs";
+import path from "path";
+
 import { expect } from "chai";
 import sinon from "sinon";
 import proxyquire from "proxyquire";
@@ -240,8 +243,37 @@ describe("s3 client with the real @aws-sdk/client-s3", () => {
       }),
     );
     expect(url.origin + url.pathname).to.equal(
-      "https://cellar-c2.services.clever-cloud.com/test-bucket/members/ada/avatar.jpg",
+      "https://test-bucket.cellar-c2.services.clever-cloud.com/members/ada/avatar.jpg",
     );
+  });
+
+  it("presigns upload urls on a host allowed by the CSP connect-src", async () => {
+    // The browser PUTs straight to the presigned url: a host missing from
+    // connect-src makes the upload fail with "Load failed" (issue #1646).
+    const { getPutSignedUrl } = proxyquire("./s3", {
+      "@/lib/config": {
+        default: {
+          S3_HOST: "cellar-c2.services.clever-cloud.com",
+          S3_REGION: "US",
+          S3_KEY_ID: "test-key",
+          S3_KEY_SECRET: "test-secret",
+          S3_BUCKET: "espace-membre",
+        },
+        __esModule: true,
+        "@noCallThru": true,
+      },
+    });
+    const { host } = new URL(
+      await getPutSignedUrl("members/ada/avatar.jpg", {
+        contentType: "image/jpeg",
+      }),
+    );
+    const nextConfig = fs.readFileSync(
+      path.join(process.cwd(), "next.config.js"),
+      "utf8",
+    );
+    const connectSrc = nextConfig.match(/connect-src([^;]*);/)?.[1] ?? "";
+    expect(connectSrc.trim().split(/\s+/)).to.include(host);
   });
 
   it("does not put a default checksum in the presigned PUT url", async () => {

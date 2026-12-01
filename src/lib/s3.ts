@@ -35,8 +35,12 @@ function createS3Client(): S3Client | undefined {
     return new S3Client({
       region: config.S3_REGION,
       endpoint: normalizeS3Endpoint(config.S3_HOST),
-      // Custom S3-compatible endpoint (e.g. OVH / Scalingo) requires path-style addressing
-      forcePathStyle: true,
+      // Virtual-hosted URLs (https://<bucket>.<host>/<key>), as aws-sdk v2 did.
+      // The browser PUTs avatars straight to these presigned URLs, and the CSP
+      // connect-src in next.config.js only allows the bucket host
+      // (espace-membre.cellar-c2…): path-style URLs on the bare host are
+      // blocked by the browser ("Load failed").
+      forcePathStyle: false,
       // Since v3.729 the SDK adds CRC32 checksums by default, including in
       // presigned PUT URLs (x-amz-checksum-crc32 of an empty body), which
       // S3-compatible providers like Clever Cloud Cellar may reject. Only send
