@@ -59,6 +59,12 @@ export const missionSchema = z.object({
     .nullable()
     .describe("Entité avec qui tu as contractualisé"),
   startups: z.array(z.string()).max(MAX_RELATED_IDS).optional(),
+  is_hidden: z
+    .boolean()
+    .optional()
+    .describe(
+      "Mission masquée sur la fiche membre, sauf pour la personne, les admins et les équipes d'incubateur",
+    ),
 });
 
 export type missionSchemaType = z.infer<typeof missionSchema>;

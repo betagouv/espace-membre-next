@@ -2,6 +2,7 @@ import React from "react";
 
 import { fr } from "@codegouvfr/react-dsfr";
 import { Button } from "@codegouvfr/react-dsfr/Button";
+import Checkbox from "@codegouvfr/react-dsfr/Checkbox";
 import { Input } from "@codegouvfr/react-dsfr/Input";
 import { Select } from "@codegouvfr/react-dsfr/Select";
 import { addMonths } from "date-fns/addMonths";
@@ -29,6 +30,7 @@ export const Mission = ({
   isMulti,
   labels = {},
   missionArrayKey = "missions",
+  canHide = false,
 }: {
   index: number;
   register: any;
@@ -47,6 +49,8 @@ export const Mission = ({
     end?: string;
   };
   missionArrayKey?: string;
+  /** Affiche la case « Masquer cette mission » (fiche complete uniquement). */
+  canHide?: boolean;
 }) => {
   const missionErrors = errors;
   const defaultState = (field) => ({
@@ -270,6 +274,22 @@ export const Mission = ({
           />
         </div>
       </div>
+      {canHide && (
+        <Checkbox
+          small
+          className={fr.cx("fr-mt-2w")}
+          options={[
+            {
+              label: "Masquer cette mission sur la fiche membre",
+              hintText:
+                "Seules la personne, les admins et les équipes d'incubateur la verront. Elle reste affichée dans l'équipe du produit et sur beta.gouv.fr.",
+              nativeInputProps: {
+                ...register(`${missionArrayKey}.${index}.is_hidden`),
+              },
+            },
+          ]}
+        />
+      )}
     </div>
   );
 };
@@ -282,6 +302,7 @@ export const MissionsEditor = ({
   trigger,
   startupOptions,
   missionArrayKey = "missions",
+  canHideMissions = false,
 }: {
   control: any;
   errors?: Record<string, any>;
@@ -290,6 +311,7 @@ export const MissionsEditor = ({
   trigger: any;
   startupOptions: Option[];
   missionArrayKey?: string;
+  canHideMissions?: boolean;
 }) => {
   const {
     fields: missionsFields,
@@ -333,6 +355,7 @@ export const MissionsEditor = ({
           missionsRemove={() => missionsRemove(index)}
           startupOptions={startupOptions}
           errors={errors ? errors[index] : undefined}
+          canHide={canHideMissions}
         />
       ))}
       <Button
