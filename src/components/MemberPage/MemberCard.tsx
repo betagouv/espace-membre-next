@@ -20,7 +20,16 @@ export const MemberCard = ({
   userInfos,
   avatar,
 }: {
-  userInfos: MemberPageProps["userInfos"];
+  // Les seuls champs lus : l'aperçu de fusion passe une fiche qui n'existe pas encore.
+  userInfos: Pick<
+    MemberPageProps["userInfos"],
+    | "domaine"
+    | "teams"
+    | "role"
+    | "competences"
+    | "workplace_insee_code"
+    | "fullname"
+  >;
   avatar?: string | undefined;
 }) => {
   const heading = (

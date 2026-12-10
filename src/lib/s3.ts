@@ -113,10 +113,28 @@ export async function getPutSignedUrl(
   return getSignedUrl(s3!, command, { expiresIn: options.expiresIn ?? 60 });
 }
 
+export const memberAvatarKey = (username: string) =>
+  `members/${username}/avatar.jpg`;
+
+/** Copie un fichier d'une clef à l'autre ; false si la source n'existe pas. */
+export async function copyImage(fromKey: string, toKey: string) {
+  const content = await getImageContent(fromKey);
+  if (content === undefined) return false;
+  await s3!.send(
+    new PutObjectCommand({
+      Bucket: config.S3_BUCKET,
+      Key: toKey,
+      Body: content,
+      ContentType: "image/jpeg",
+    }),
+  );
+  return true;
+}
+
 export async function getAvatarUrl(
   username: string,
 ): Promise<string | undefined> {
-  const s3Key = `members/${username}/avatar.jpg`;
+  const s3Key = memberAvatarKey(username);
   const hasImageFlag = await hasImage(s3Key);
   return hasImageFlag ? `/api/member/${username}/image` : undefined;
 }

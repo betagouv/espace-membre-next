@@ -5,6 +5,7 @@ import { generateApiKeyToken } from "@/lib/api-keys/token";
 import { db } from "@/lib/kysely";
 import { mergeMembers } from "@/lib/members/mergeMembers";
 import { EventCode } from "@/models/actionEvent/actionEvent";
+import { EmailStatusCode } from "@/models/member";
 import { createData, deleteData } from "__tests__/utils/fakeData";
 
 const testData = {
@@ -281,6 +282,179 @@ describe("mergeMembers", () => {
       .where("action_on_username", "=", "merge.keep")
       .execute();
     expect(mergeEvents).to.have.length(0);
+  });
+
+  describe("fields chosen field by field", () => {
+    beforeEach(async () => {
+      await db
+        .updateTable("users")
+        .set({
+          fullname: "Merge Keep",
+          role: "Dev back",
+          bio: null,
+          competences: JSON.stringify(["React"]),
+          primary_email: "merge.keep@beta.gouv.fr",
+          primary_email_status: EmailStatusCode.EMAIL_ACTIVE,
+          workplace_insee_code: "75056",
+          osm_city: null,
+        })
+        .where("uuid", "=", keepUuid)
+        .execute();
+      await db
+        .updateTable("users")
+        .set({
+          fullname: "Merge Old",
+          role: "Dev front",
+          bio: "Ancienne bio",
+          competences: JSON.stringify(["Accessibilité"]),
+          primary_email: "merge.old@numerique.gouv.fr",
+          primary_email_status: EmailStatusCode.EMAIL_SUSPENDED,
+          workplace_insee_code: null,
+          osm_city: "Montréal",
+        })
+        .where("uuid", "=", oldUuid)
+        .execute();
+    });
+
+    const keptRow = () =>
+      db
+        .selectFrom("users")
+        .select([
+          "fullname",
+          "role",
+          "bio",
+          "competences",
+          "primary_email",
+          "primary_email_status",
+          "workplace_insee_code",
+          "osm_city",
+        ])
+        .where("uuid", "=", keepUuid)
+        .executeTakeFirstOrThrow();
+
+    it("keeps every field of the kept member by default", async () => {
+      const { fieldsFromAbsorbed } = await mergeMembers({
+        keepUuid,
+        absorbedUuid: oldUuid,
+        adminUsername: "an.admin",
+      });
+
+      expect(fieldsFromAbsorbed).to.deep.equal([]);
+      expect(await keptRow()).to.deep.equal({
+        fullname: "Merge Keep",
+        role: "Dev back",
+        bio: null,
+        competences: ["React"],
+        primary_email: "merge.keep@beta.gouv.fr",
+        primary_email_status: EmailStatusCode.EMAIL_ACTIVE,
+        workplace_insee_code: "75056",
+        osm_city: null,
+      });
+    });
+
+    it("takes the chosen fields from the absorbed member, with their linked columns", async () => {
+      const { fieldsFromAbsorbed } = await mergeMembers({
+        keepUuid,
+        absorbedUuid: oldUuid,
+        adminUsername: "an.admin",
+        choices: {
+          fullname: "keep",
+          role: "absorbed",
+          bio: "absorbed",
+          competences: "absorbed",
+          primary_email: "absorbed",
+          workplace: "absorbed",
+        },
+      });
+
+      expect(fieldsFromAbsorbed).to.deep.equal([
+        "role",
+        "competences",
+        "bio",
+        "primary_email",
+        "workplace",
+      ]);
+      expect(await keptRow()).to.deep.equal({
+        fullname: "Merge Keep",
+        role: "Dev front",
+        bio: "Ancienne bio",
+        competences: ["Accessibilité"],
+        primary_email: "merge.old@numerique.gouv.fr",
+        primary_email_status: EmailStatusCode.EMAIL_SUSPENDED,
+        workplace_insee_code: null,
+        osm_city: "Montréal",
+      });
+
+      const mergeEvent = await db
+        .selectFrom("events")
+        .select("action_metadata")
+        .where("action_code", "=", EventCode.MEMBER_MERGED)
+        .where("action_on_username", "=", "merge.keep")
+        .executeTakeFirstOrThrow();
+      expect(mergeEvent.action_metadata).to.contain("primary_email");
+    });
+
+    it("ignores a choice on a field that is the same on both members", async () => {
+      await db
+        .updateTable("users")
+        .set({ role: "Dev back" })
+        .where("uuid", "=", oldUuid)
+        .execute();
+
+      const { fieldsFromAbsorbed } = await mergeMembers({
+        keepUuid,
+        absorbedUuid: oldUuid,
+        adminUsername: "an.admin",
+        choices: { role: "absorbed" },
+      });
+
+      expect(fieldsFromAbsorbed).to.deep.equal([]);
+    });
+
+    it("previews both profiles without changing the kept member", async () => {
+      const { keep, absorbed } = await mergeMembers({
+        keepUuid,
+        absorbedUuid: oldUuid,
+        adminUsername: "an.admin",
+        choices: { role: "absorbed" },
+        dryRun: true,
+      });
+
+      expect(keep.profile.role).to.equal("Dev back");
+      expect(absorbed.profile).to.include({
+        role: "Dev front",
+        osm_city: "Montréal",
+      });
+      expect(absorbed.profile.competences).to.deep.equal(["Accessibilité"]);
+      expect((await keptRow()).role).to.equal("Dev back");
+    });
+  });
+
+  it("counts what each member has before and what the kept one has after", async () => {
+    const { before, after, missions, teams } = await mergeMembers({
+      keepUuid,
+      absorbedUuid: oldUuid,
+      adminUsername: "an.admin",
+      dryRun: true,
+    });
+
+    expect(before.keep).to.include({ missions: 1, teams: 1 });
+    expect(before.absorbed).to.include({
+      missions: 1,
+      teams: 2,
+      formations: 1,
+      matrixAccount: 1,
+    });
+    expect(after).to.include({
+      missions: 2,
+      teams: 2,
+      formations: 1,
+      matrixAccount: 1,
+    });
+    expect(missions).to.have.length(2);
+    expect(missions.filter((m) => m.from_absorbed)).to.have.length(1);
+    expect(missions.find((m) => m.from_absorbed)?.startups).to.have.length(1);
+    expect(teams.filter((t) => t.from_absorbed)).to.have.length(1);
   });
 
   it("refuses to merge a member into itself", async () => {

@@ -337,6 +337,8 @@ export const EventMemberMergedPayload = z.object({
       absorbed_fullname: z.string(),
       absorbed_primary_email: z.string().nullable(),
       counts: z.record(z.string(), z.number()),
+      // Champs pris sur la fiche absorbée (absent des fusions antérieures).
+      fields_from_absorbed: z.array(z.string()).optional(),
     }),
   }),
 });
