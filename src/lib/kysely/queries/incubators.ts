@@ -377,11 +377,9 @@ export function getIncubatorMembers(
       "users.username",
       "users.fullname",
       "users.github",
-      "matrix_accounts.matrix_id",
       "users.primary_email",
       "users.secondary_email",
     ])
-    .leftJoin("matrix_accounts", "matrix_accounts.user_id", "users.uuid")
     .select((eb) => [
       withMemberMissions(eb, { incubatorId: incubatorUuid }),
       withCommunicationEmail(eb),
