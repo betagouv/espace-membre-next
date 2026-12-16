@@ -377,7 +377,6 @@ export function getIncubatorMembers(
       "users.username",
       "users.fullname",
       "users.github",
-      "matrix_accounts.matrix_id",
       "users.primary_email",
       "users.secondary_email",
     ])

@@ -12,6 +12,7 @@ import { CommunicationEmailCode, Domaine } from "@/models/member";
 // ajustes lors de la revue : missions[].startups en { uuid, ghid }, isCurrent
 // correct pour une mission sans date de fin, et exposition assumee de la PII.
 const testData: FakeDataInterface = {
+  matrix_accounts: [{"user_id": "b60a8ae2-65d4-4259-aef2-bb5e3a1747c0", "matrix_id": "@test-detail:test.org"}],
   incubators: [{ ghid: "test-detail-incub", title: "Test Detail Incubateur" }],
   startups: [
     {
@@ -22,6 +23,7 @@ const testData: FakeDataInterface = {
   ],
   users: [
     {
+      uuid: "b60a8ae2-65d4-4259-aef2-bb5e3a1747c0",
       username: "test-detail-member",
       role: "Developpeuse",
       domaine: Domaine.DEVELOPPEMENT,
@@ -66,6 +68,16 @@ describe("GET /api/v1/members/[username]", () => {
       .insertInto("missions_startups")
       .values({ mission_id: mission.uuid, startup_id: startup.uuid })
       .execute();
+    const matrixAccount = testData.matrix_accounts?.find(
+      (account) => account.user_id === user.uuid,
+    );
+    if (!matrixAccount?.matrix_id) {
+      throw new Error("Compte Matrix de test introuvable");
+    }
+    await db
+      .insertInto("matrix_accounts")
+      .values({ user_id: user.uuid, matrix_id: matrixAccount.matrix_id })
+      .execute();
   });
 
   after(async () => {
@@ -106,7 +118,7 @@ describe("GET /api/v1/members/[username]", () => {
     expect(startup.isCurrent).to.equal(true);
   });
 
-  it("expose la fiche detaillee (PII assumee : role, domaine, avatar, isActive)", async () => {
+  it("expose la fiche detaillee (PII assumee : role, domaine, avatar, isActive, matrix_id)", async () => {
     const res = await GET(makeReq(), {
       params: Promise.resolve({ id: "test-detail-member" }),
     });
@@ -114,6 +126,8 @@ describe("GET /api/v1/members/[username]", () => {
     expect(body).to.have.property("role");
     expect(body).to.have.property("domaine");
     expect(body).to.have.property("avatar");
+    expect(body).to.have.property("matrix_id");
+    expect(body.matrix_id).to.equal("@test-detail:test.org");
     expect(body).to.have.property("isActive");
     expect(body.communication_email).to.equal(CommunicationEmailCode.PRIMARY);
     expect(body.role).to.equal("Developpeuse");
