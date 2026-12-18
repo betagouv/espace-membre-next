@@ -22,6 +22,7 @@ import {
 } from "./utils";
 import { db, sql } from "@/lib/kysely";
 import { primaryStartupUrlOf } from "@/lib/kysely/queries/startupUrls";
+import { sanitizeExportedMarkdown } from "@/lib/sanitizeExportedMarkdown";
 
 const md = markdownit({ html: true });
 
@@ -445,6 +446,7 @@ const getChanges = async (markdownData) => {
         "username",
         "bio",
       ]);
+      const bio = sanitizeExportedMarkdown(dbAuthor.bio || "");
       if (!ghAuthor) {
         // create gh author
 
@@ -461,7 +463,7 @@ const getChanges = async (markdownData) => {
 
         updates.push({
           file: `content/_authors/${dbAuthor.username}.md`,
-          content: dumpYaml(dbAuthor3, dbAuthor.bio || ""),
+          content: dumpYaml(dbAuthor3, bio),
         });
       } else {
         const { ghid: ghid2, ...ghAuthor2 } = ghAuthor.attributes;
@@ -469,9 +471,16 @@ const getChanges = async (markdownData) => {
           ...dbAuthor2,
         });
 
+        // La bio n'entre pas dans le diff. Sans ce test, une bio déjà publiée
+        // avec du HTML resterait en ligne tant que les attributs ne bougent pas.
+        const publishedBody = ghAuthor.body || "";
+        const publishedBodyIsUnsafe =
+          sanitizeExportedMarkdown(publishedBody) !== publishedBody;
+
         if (
           Object.keys(diffed.updated).length ||
-          Object.keys(diffed.added).length
+          Object.keys(diffed.added).length ||
+          publishedBodyIsUnsafe
         ) {
           const updated = extractValidValues({
             ...ghAuthor2,
@@ -511,7 +520,7 @@ const getChanges = async (markdownData) => {
 
           updates.push({
             file: `content/_authors/${dbAuthor.username}.md`,
-            content: dumpYaml(updated, dbAuthor.bio || ""),
+            content: dumpYaml(updated, bio),
           });
         }
       }
