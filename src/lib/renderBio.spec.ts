@@ -26,6 +26,19 @@ describe("renderBio", () => {
     });
   });
 
+  it("ne rend pas les images", () => {
+    const html = renderBio("![x](https://exemple.org/pixel.png)");
+    expect(html).not.to.contain("<img");
+  });
+
+  it("retire le paragraphe englobant d'une bio sur un seul paragraphe", () => {
+    expect(renderBio("Dev\nback")).to.equal("Dev<br>\nback");
+  });
+
+  it("garde des paragraphes équilibrés sur une bio de plusieurs paragraphes", () => {
+    expect(renderBio("a\n\nb")).to.equal("<p>a</p>\n<p>b</p>\n");
+  });
+
   it("refuse les liens javascript: et data:", () => {
     expect(renderBio("[x](javascript:alert(1))")).not.to.contain("href");
     expect(renderBio("[x](data:text/html;base64,PHNjcmlwdD4=)")).not.to.contain(
