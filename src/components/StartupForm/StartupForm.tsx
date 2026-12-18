@@ -8,7 +8,7 @@ import { Checkbox } from "@codegouvfr/react-dsfr/Checkbox";
 import { Input } from "@codegouvfr/react-dsfr/Input";
 import { zodResolver } from "@hookform/resolvers/zod";
 import _ from "lodash";
-import MarkdownIt from "markdown-it";
+import { createSafeMarkdown } from "@/lib/markdown";
 import { useForm } from "react-hook-form";
 import MdEditor from "react-markdown-editor-lite";
 
@@ -47,7 +47,7 @@ import "react-markdown-editor-lite/lib/index.css";
 MdEditor.use(MdEditorCustomHeaderPlugin);
 
 // import style manually
-const mdParser = new MarkdownIt(/* Markdown-it options */);
+const mdParser = createSafeMarkdown();
 
 const DEFAULT_CONTENT = `Pour t'aider dans la rédaction de ta fiche produit, nous te recommandons de suivre ce plan: 
 

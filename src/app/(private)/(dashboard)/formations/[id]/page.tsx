@@ -3,7 +3,7 @@ import Button from "@codegouvfr/react-dsfr/Button";
 import Card from "@codegouvfr/react-dsfr/Card";
 import { formatInTimeZone } from "date-fns-tz";
 import { fr } from "date-fns/locale/fr";
-import MarkdownIt from "markdown-it";
+import { createSafeMarkdown } from "@/lib/markdown";
 import type { Metadata, ResolvingMetadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -53,9 +53,7 @@ import { libelleInscriptions } from "@/lib/formationSeats";
  * Le markdown, lui, continue de fonctionner : c'est tout ce dont la description
  * a besoin.
  */
-const mdParser = new MarkdownIt({
-  html: false,
-});
+const mdParser = createSafeMarkdown();
 
 /**
  * Libellé d'une durée exprimée en heures, telle que Grist la stocke.

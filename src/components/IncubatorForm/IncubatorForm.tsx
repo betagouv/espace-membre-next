@@ -7,7 +7,7 @@ import { fr } from "@codegouvfr/react-dsfr/fr";
 import { Input } from "@codegouvfr/react-dsfr/Input";
 import { zodResolver } from "@hookform/resolvers/zod";
 import _ from "lodash";
-import MarkdownIt from "markdown-it";
+import { createSafeMarkdown } from "@/lib/markdown";
 import { useForm } from "react-hook-form";
 import MdEditor from "react-markdown-editor-lite";
 
@@ -34,7 +34,7 @@ const NEW_INCUBATOR_DATA = {
   short_description: "",
 };
 
-const mdParser = new MarkdownIt(/* Markdown-it options */);
+const mdParser = createSafeMarkdown();
 
 // data from secretariat API
 export interface IncubatorFormProps {

@@ -36,6 +36,10 @@ export default [
               importNames: ["HttpStatusCode"],
               message: "Utiliser StatusCodes de http-status-codes.",
             },
+            {
+              name: "markdown-it",
+              message: "Utiliser createSafeMarkdown de @/lib/markdown.",
+            },
           ],
         },
       ],
@@ -76,6 +80,23 @@ export default [
       "jsx-a11y/role-supports-aria-props": "warn",
       "jsx-a11y/scope": "warn",
       "jsx-a11y/tabindex-no-positive": "warn",
+    },
+  },
+  {
+    files: ["src/lib/markdown.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "axios",
+              importNames: ["HttpStatusCode"],
+              message: "Utiliser StatusCodes de http-status-codes.",
+            },
+          ],
+        },
+      ],
     },
   },
 ];

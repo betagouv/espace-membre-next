@@ -7,7 +7,7 @@ import { fr } from "@codegouvfr/react-dsfr/fr";
 import { Input } from "@codegouvfr/react-dsfr/Input";
 import { zodResolver } from "@hookform/resolvers/zod";
 import _ from "lodash";
-import MarkdownIt from "markdown-it";
+import { createSafeMarkdown } from "@/lib/markdown";
 
 // @ts-ignore
 import "react-markdown-editor-lite/lib/index.css";
@@ -36,7 +36,7 @@ const NEW_TEAM_DATA: teamUpdateSchemaType = {
   members: [],
 };
 
-const mdParser = new MarkdownIt(/* Markdown-it options */);
+const mdParser = createSafeMarkdown();
 
 // data from secretariat API
 export interface TeamFormProps {
