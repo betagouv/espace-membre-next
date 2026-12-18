@@ -18,6 +18,10 @@ const DANGEROUS_SCHEMES = new Set([
   "file",
 ]);
 
+// Sans `=` ni guillemet, le contenu d'un lien automatique ne peut pas former
+// d'attribut HTML, même lu comme une balise. Seuls ceux-là sont tolérés dans un
+// corps déjà publié.
+const INERT_AUTOLINK = /<(?:https?:\/\/|mailto:)[^\s<>()[\]\\"'=`]+>/gi;
 const CONTROL_AND_BACKSLASH = /[\\\u0000-\u001f\u007f]/g;
 const RAW_TAG = /<[a-z!/?]/i;
 const LIVE_SCHEME =
@@ -69,7 +73,7 @@ export function sanitizeExportedMarkdown(markdown: string): string {
  * modifierait » : un `<` dans du texte ou un lien automatique ne compte pas.
  */
 export function containsActiveContent(markdown: string): boolean {
-  if (RAW_TAG.test(markdown.replace(AUTOLINK, ""))) return true;
+  if (RAW_TAG.test(markdown.replace(INERT_AUTOLINK, ""))) return true;
   return LIVE_SCHEME.test(
     decodeSchemeEntities(markdown).replace(CONTROL_AND_BACKSLASH, ""),
   );

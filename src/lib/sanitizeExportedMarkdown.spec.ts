@@ -94,13 +94,18 @@ describe("sanitizeExportedMarkdown", () => {
       });
     });
 
-    ["un<br>deux", "<span>x</span>", "<!-- x -->", ...variants].forEach(
-      (markdown) => {
-        it(`signale : ${JSON.stringify(markdown)}`, () => {
-          expect(containsActiveContent(markdown)).to.be.true;
-        });
-      },
-    );
+    [
+      "un<br>deux",
+      "<span>x</span>",
+      "<!-- x -->",
+      '<https://x/y="z">',
+      "<https://x/a=b>",
+      ...variants,
+    ].forEach((markdown) => {
+      it(`signale : ${JSON.stringify(markdown)}`, () => {
+        expect(containsActiveContent(markdown)).to.be.true;
+      });
+    });
 
     it("ne signale plus rien une fois le filtre appliqué", () => {
       for (const markdown of variants) {
