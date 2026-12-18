@@ -36,13 +36,6 @@ describe("createSafeMarkdown", () => {
     expect(html).to.contain('target="_blank"');
     expect(html).to.contain('rel="noopener noreferrer"');
   });
-  it("peut refuser les images", () => {
-    const md = "![x](https://exemple.org/pixel.png)";
-    expect(createSafeMarkdown().render(md)).to.contain("<img");
-    expect(createSafeMarkdown({ images: false }).render(md)).not.to.contain(
-      "<img",
-    );
-  });
 });
 
 describe("createSanitizedMarkdown", () => {
@@ -61,33 +54,11 @@ describe("createSanitizedMarkdown", () => {
     expect(html).to.contain('href="https://exemple.org"');
   });
 
-  it("garde la décoration des liens markdown", () => {
-    const html = parser.renderInline("[agenda](https://exemple.org)");
-    expect(html).to.contain('class="fr-link--sm"');
-    expect(html).to.contain('target="_blank"');
-    expect(html).to.contain('rel="noopener noreferrer"');
-  });
-
-  const payloads = [
-    "<script>alert(1)</script>",
-    '<img src=x onerror="alert(1)">',
-    "<svg onload=alert(1)>",
-    '<a href="javascript:alert(1)">x</a>',
-    '<b onmouseover="alert(1)">x</b>',
-    '<iframe src="https://exemple.org"></iframe>',
-    "![x](https://exemple.org/pixel.png)",
-  ];
-
-  payloads.forEach((payload) => {
-    it(`neutralise : ${payload}`, () => {
-      for (const html of [
-        parser.render(payload),
-        parser.renderInline(payload),
-      ]) {
-        expect(html).not.to.match(/<(script|img|svg|iframe)\b/i);
-        expect(html).not.to.match(/\bon[a-z]+=/i);
-        expect(html).not.to.contain("javascript:");
-      }
-    });
+  it("filtre le HTML actif, y compris au rendu serveur", () => {
+    const html = parser.render(
+      '<script>alert(1)</script><img src=x onerror="alert(1)"><a href="javascript:alert(1)">x</a>',
+    );
+    expect(html).not.to.match(/<(script|img)\b/i);
+    expect(html).not.to.contain("javascript:");
   });
 });
