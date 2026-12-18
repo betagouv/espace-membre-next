@@ -35,7 +35,15 @@ async function getFileHandler(
   if (file.base64) {
     const decoded = file.base64.toString().split(",").slice(1).join(""); // remove base64 header
     const resp = Buffer.from(decoded, "base64");
-    return new Response(resp);
+    // Le contenu est déposé par les membres : servi en ligne sur l'origine de
+    // l'application, un fichier HTML s'y exécuterait.
+    return new Response(resp, {
+      headers: {
+        "Content-Type": "application/octet-stream",
+        "Content-Disposition": `attachment; filename*=UTF-8''${encodeURIComponent(file.filename ?? "fichier")}`,
+        "X-Content-Type-Options": "nosniff",
+      },
+    });
   }
   return new Response("404", { status: 404 });
 }

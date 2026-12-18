@@ -124,13 +124,7 @@ export default function CommunityCreateMemberPage(props: BaseInfoUpdateProps) {
           closable={false}
           small={true}
           title={alertMessage.title}
-          description={
-            <div
-              dangerouslySetInnerHTML={{
-                __html: alertMessage.message,
-              }}
-            />
-          }
+          description={<div>{alertMessage.message}</div>}
         />
       )}
       {success !== true && (

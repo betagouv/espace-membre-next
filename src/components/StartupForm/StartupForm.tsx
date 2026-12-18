@@ -243,11 +243,7 @@ export function StartupForm(props: StartupFormProps) {
             title={alertMessage.title}
             description={
               alertMessage.message ? (
-                <div
-                  dangerouslySetInnerHTML={{
-                    __html: alertMessage.message,
-                  }}
-                />
+                <div>{alertMessage.message}</div>
               ) : undefined
             }
           />

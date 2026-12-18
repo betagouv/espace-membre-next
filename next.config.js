@@ -36,6 +36,7 @@ const nextConfig = {
                     .replace("upgrade-insecure-requests;", "")
                     .replace(/\n/g, ""),
           },
+          { key: "X-Content-Type-Options", value: "nosniff" },
         ],
       },
     ];

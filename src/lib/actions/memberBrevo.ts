@@ -22,6 +22,9 @@ async function getBrevoEmailInfoAction(username: string) {
   if (!session?.user?.id) {
     throw new AuthorizationError();
   }
+  if (!session.user.isAdmin) {
+    throw new AdminAuthorizationError();
+  }
 
   const dbUser = await db
     .selectFrom("users")
