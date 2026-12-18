@@ -8,7 +8,6 @@ import { useState, useEffect } from "react";
 import { fr } from "@codegouvfr/react-dsfr";
 import Button from "@codegouvfr/react-dsfr/Button";
 import { Tabs } from "@codegouvfr/react-dsfr/Tabs";
-import MarkdownIt from "markdown-it";
 import { match, P } from "ts-pattern";
 
 import { AdminPanel } from "./AdminPanel";
@@ -18,6 +17,7 @@ import { MemberContact } from "./MemberContact";
 import { MemberExpirationNotice } from "./MemberExpirationNotice";
 import { MemberMissions } from "./MemberMissions";
 import { MemberStatus } from "./MemberStatus";
+import { renderBio } from "@/lib/renderBio";
 import { getUserStartups, getUserIncubators } from "@/lib/kysely/queries/users";
 import { memberWrapperSchemaType } from "@/models/member";
 import { PrivateMemberChangeSchemaType } from "@/models/memberChange";
@@ -33,13 +33,6 @@ import type { ChecklistType } from "@/lib/checklists/getChecklistObject";
 //@ts-ignore
 import "./MemberPage.css";
 import { ChecklistTabPanel } from "./CheckListTabPanel";
-
-const mdParser = new MarkdownIt({
-  html: true,
-  linkify: true,
-  typographer: true,
-  breaks: true,
-});
 
 export interface UserChecklist {
   type: ChecklistType;
@@ -161,13 +154,7 @@ export default function MemberPage({
           {userInfos.bio && (
             <figure className={fr.cx("fr-quote", "fr-mt-2w")}>
               <blockquote
-                dangerouslySetInnerHTML={{
-                  // todo: check secu
-                  __html: mdParser
-                    .render(userInfos.bio.trim())
-                    .replace(/^<p>/, "")
-                    .replace(/<\/p>$/, ""),
-                }}
+                dangerouslySetInnerHTML={{ __html: renderBio(userInfos.bio) }}
               />
               <figcaption></figcaption>
             </figure>
