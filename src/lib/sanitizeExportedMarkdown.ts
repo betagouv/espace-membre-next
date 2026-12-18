@@ -1,4 +1,8 @@
 const LINE_BREAK_TAG = /<br\s*\/?>/gi;
+// Gardé entre chevrons, un lien automatique que le moteur du site ne reconnaît
+// pas serait lu comme une balise HTML, attributs compris. On le réécrit en lien
+// markdown, sans chevrons.
+const AUTOLINK = /<((?:https?:\/\/|mailto:)[^\s<>()[\]\\]+)>/gi;
 // `&amp;` et `&lt;` sont produits par ce filtre lui-même. Les laisser tels
 // quels garde le filtre idempotent.
 const ENTITY_START = /&(?!(?:amp|lt);)(?=#|[a-z][a-z0-9]*;)/gi;
@@ -14,8 +18,29 @@ const DANGEROUS_SCHEMES = new Set([
   "file",
 ]);
 
+const CONTROL_AND_BACKSLASH = /[\\\u0000-\u001f\u007f]/g;
+const RAW_TAG = /<[a-z!/?]/i;
+const LIVE_SCHEME =
+  /(?<![a-z0-9+.-])(?:javascript|vbscript|livescript|data|file):/i;
+
+function decodeCodePoint(value: number): string {
+  return Number.isInteger(value) && value >= 0 && value <= 0x10ffff
+    ? String.fromCodePoint(value)
+    : "\ufffd";
+}
+
+function decodeSchemeEntities(text: string): string {
+  return text
+    .replace(/&#x([0-9a-f]+);?/gi, (_, hex) =>
+      decodeCodePoint(parseInt(hex, 16)),
+    )
+    .replace(/&#(\d+);?/g, (_, dec) => decodeCodePoint(parseInt(dec, 10)))
+    .replace(/&colon;/gi, ":")
+    .replace(/&(?:tab|newline);/gi, "");
+}
+
 function breakDangerousScheme(all: string, token: string): string {
-  const scheme = token.replace(/[\\\u0000-\u001f\u007f]/g, "").toLowerCase();
+  const scheme = token.replace(CONTROL_AND_BACKSLASH, "").toLowerCase();
   return DANGEROUS_SCHEMES.has(scheme) ? `${token} :` : all;
 }
 
@@ -32,7 +57,20 @@ function breakDangerousScheme(all: string, token: string): string {
 export function sanitizeExportedMarkdown(markdown: string): string {
   return markdown
     .replace(LINE_BREAK_TAG, "  \n")
+    .replace(AUTOLINK, "[$1]($1)")
     .replace(ENTITY_START, "&amp;")
     .replace(/</g, "&lt;")
     .replace(SCHEME_BEFORE_COLON, breakDangerousScheme);
+}
+
+/**
+ * Vrai si le markdown porte une balise HTML ou un schéma d'URL exécutable, même
+ * masqué par des entités ou des antislashs. Plus étroit que « le filtre le
+ * modifierait » : un `<` dans du texte ou un lien automatique ne compte pas.
+ */
+export function containsActiveContent(markdown: string): boolean {
+  if (RAW_TAG.test(markdown.replace(AUTOLINK, ""))) return true;
+  return LIVE_SCHEME.test(
+    decodeSchemeEntities(markdown).replace(CONTROL_AND_BACKSLASH, ""),
+  );
 }

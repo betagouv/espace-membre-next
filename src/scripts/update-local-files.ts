@@ -22,7 +22,10 @@ import {
 } from "./utils";
 import { db, sql } from "@/lib/kysely";
 import { primaryStartupUrlOf } from "@/lib/kysely/queries/startupUrls";
-import { sanitizeExportedMarkdown } from "@/lib/sanitizeExportedMarkdown";
+import {
+  containsActiveContent,
+  sanitizeExportedMarkdown,
+} from "@/lib/sanitizeExportedMarkdown";
 
 const md = markdownit({ html: true });
 
@@ -473,9 +476,9 @@ const getChanges = async (markdownData) => {
 
         // La bio n'entre pas dans le diff. Sans ce test, une bio déjà publiée
         // avec du HTML resterait en ligne tant que les attributs ne bougent pas.
-        const publishedBody = ghAuthor.body || "";
-        const publishedBodyIsUnsafe =
-          sanitizeExportedMarkdown(publishedBody) !== publishedBody;
+        const publishedBodyIsUnsafe = containsActiveContent(
+          ghAuthor.body || "",
+        );
 
         if (
           Object.keys(diffed.updated).length ||

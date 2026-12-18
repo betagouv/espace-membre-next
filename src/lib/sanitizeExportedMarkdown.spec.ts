@@ -1,6 +1,9 @@
 import { expect } from "chai";
 
-import { sanitizeExportedMarkdown } from "./sanitizeExportedMarkdown";
+import {
+  containsActiveContent,
+  sanitizeExportedMarkdown,
+} from "./sanitizeExportedMarkdown";
 
 const hasLiveScheme = (output: string) =>
   /(javascript|vbscript|livescript|data|file):/.test(
@@ -18,6 +21,21 @@ describe("sanitizeExportedMarkdown", () => {
     expect(sanitizeExportedMarkdown("un<br>deux<BR/>trois<br />")).to.equal(
       "un  \ndeux  \ntrois  \n",
     );
+  });
+
+  it("réécrit les liens automatiques en liens markdown", () => {
+    expect(
+      sanitizeExportedMarkdown(
+        "site <https://exemple.fr/a?b=c> ou <mailto:a@b.fr>",
+      ),
+    ).to.equal(
+      "site [https://exemple.fr/a?b=c](https://exemple.fr/a?b=c) ou [mailto:a@b.fr](mailto:a@b.fr)",
+    );
+  });
+
+  it("ne laisse aucun chevron ouvrant, même dans un lien automatique piégé", () => {
+    const out = sanitizeExportedMarkdown('<https://x/y="z"> <https://x y>');
+    expect(out).not.to.contain("<");
   });
 
   it("échappe toute autre balise", () => {
@@ -59,5 +77,36 @@ describe("sanitizeExportedMarkdown", () => {
   it("est idempotent", () => {
     const once = sanitizeExportedMarkdown(variants.join("\n") + "<br><b>x</b>");
     expect(sanitizeExportedMarkdown(once)).to.equal(once);
+  });
+
+  describe("containsActiveContent", () => {
+    [
+      "texte simple",
+      "J'aime le code <3, et a < b",
+      "site <https://exemple.fr> et <mailto:a@b.fr>",
+      "Chef d'&eacute;quipe, R&D",
+      "metadata: oui",
+      "[x](javascript :void(0))",
+      "a &#x110000; b",
+    ].forEach((markdown) => {
+      it(`ne signale pas : ${JSON.stringify(markdown)}`, () => {
+        expect(containsActiveContent(markdown)).to.be.false;
+      });
+    });
+
+    ["un<br>deux", "<span>x</span>", "<!-- x -->", ...variants].forEach(
+      (markdown) => {
+        it(`signale : ${JSON.stringify(markdown)}`, () => {
+          expect(containsActiveContent(markdown)).to.be.true;
+        });
+      },
+    );
+
+    it("ne signale plus rien une fois le filtre appliqué", () => {
+      for (const markdown of variants) {
+        expect(containsActiveContent(sanitizeExportedMarkdown(markdown))).to.be
+          .false;
+      }
+    });
   });
 });
