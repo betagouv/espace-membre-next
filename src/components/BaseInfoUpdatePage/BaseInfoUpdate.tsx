@@ -202,13 +202,7 @@ export const BaseInfoUpdate = (props: BaseInfoUpdateProps) => {
             severity={alertMessage.type}
             closable={false}
             title={alertMessage.title}
-            description={
-              <div
-                dangerouslySetInnerHTML={{
-                  __html: alertMessage.message,
-                }}
-              />
-            }
+            description={<div>{alertMessage.message}</div>}
           />
         )}
         <form

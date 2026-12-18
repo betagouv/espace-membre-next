@@ -4,9 +4,12 @@ import Button from "@codegouvfr/react-dsfr/Button";
 import Link from "next/link";
 
 import { FicheHeader } from "@/components/FicheHeader";
+import { createSafeMarkdown } from "@/lib/markdown";
 import { incubatorSchemaType } from "@/models/incubator";
 import { memberPublicInfoSchemaType } from "@/models/member";
 import { teamSchemaType } from "@/models/team";
+
+const mdParser = createSafeMarkdown();
 
 export interface TeamPageProps {
   teamInfos: teamSchemaType;
@@ -34,7 +37,11 @@ export default function TeamPage({
         <br />
         <h2>Mission : </h2>
         {teamInfos.mission ? (
-          <div dangerouslySetInnerHTML={{ __html: teamInfos.mission }} />
+          <div
+            dangerouslySetInnerHTML={{
+              __html: mdParser.render(teamInfos.mission),
+            }}
+          />
         ) : (
           "Non renseigné"
         )}

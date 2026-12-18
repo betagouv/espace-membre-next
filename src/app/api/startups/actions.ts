@@ -39,14 +39,6 @@ import {
 } from "@/lib/authorization/startup";
 import { toAuthSubject } from "@/lib/authorization/subject";
 
-export async function getStartup({ uuid }: { uuid: string }) {
-  return db
-    .selectFrom("startups")
-    .selectAll()
-    .where("uuid", "=", uuid)
-    .executeTakeFirstOrThrow();
-}
-
 /**
  * Replace the incubators linked to a startup in startups_incubators, which is
  * the source of truth for the relation. Passing an empty list unlinks them all.

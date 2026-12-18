@@ -139,6 +139,8 @@ fileignoreconfig:
   checksum: c3362a89bb573d7276fde998de279af61174fbb5af9c1beebf51ddf201efcad4
 - filename: __tests__/startup-urls.spec.ts
   checksum: fbdbcd41419155c10ac3a62832da821efaff84786e649e8523a0a339e980ced8
+- filename: next.config.js
+  checksum: ca7aaaff3b4bbcd33aeec49d2e6b1052ef1ba61dcc406af3a415d23ac55d0c36
 scopeconfig:
 - scope: node
 version: "1.0"

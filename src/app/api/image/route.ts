@@ -46,5 +46,10 @@ export async function GET(req: NextRequest) {
       },
     );
   }
-  return new NextResponse(new Uint8Array(s3Object));
+  return new NextResponse(new Uint8Array(s3Object), {
+    headers: {
+      "Content-Type": "image/jpeg",
+      "X-Content-Type-Options": "nosniff",
+    },
+  });
 }

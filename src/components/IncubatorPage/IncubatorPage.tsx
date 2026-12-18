@@ -1,5 +1,4 @@
 import Table from "@codegouvfr/react-dsfr/Table";
-import MarkdownIt from "markdown-it";
 import Link from "next/link";
 
 import { FicheHeader } from "../FicheHeader";
@@ -10,10 +9,9 @@ import {
 } from "@/lib/kysely/queries/incubators";
 import { incubatorSchemaType } from "@/models/incubator";
 import { StartupPhase } from "@/models/startup";
+import { createSafeMarkdown } from "@/lib/markdown";
 
-const mdParser = new MarkdownIt({
-  html: true,
-});
+const mdParser = createSafeMarkdown();
 
 export interface IncubatorPageProps {
   incubatorInfos: incubatorSchemaType;
