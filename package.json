@@ -146,13 +146,26 @@
     },
     "mocha": {
       "serialize-javascript": "^7.1.5",
-      "diff": "^8.0.4"
+      "diff": "^8.0.4",
+      "glob": "^14.0.9",
+      "minimatch": "^11.0.19"
+    },
+    "mjml-cli": {
+      "glob": "^14.0.9",
+      "minimatch": "^11.0.19"
+    },
+    "js-beautify": {
+      "glob": "^14.0.9"
+    },
+    "editorconfig": {
+      "minimatch": "^11.0.19"
+    },
+    "@sentry/bundler-plugins": {
+      "glob": "^14.0.9"
     },
     "fixme": {
       "minimatch": "^3.1.5"
     },
-    "minimatch@>=7.0.0 <11.0.8": "^11.0.19",
-    "glob@>=9.0.0 <14.0.6": "^14.0.9",
-    "css-what@<8.1.0": "^8.1.0"
+    "css-what": "^8.1.0"
   }
 }
