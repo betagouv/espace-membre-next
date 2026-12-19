@@ -14,3 +14,7 @@ updates:
           interval: "weekly"
       cooldown:
         default-days: 7
+      ignore:
+        # Les types doivent suivre la majeure du runtime (engines.node), pas la dernière version de Node.
+        - dependency-name: "@types/node"
+          update-types: ["version-update:semver-major"]
