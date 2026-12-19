@@ -13,6 +13,13 @@ type SafeMarkdownOptions = LinkOptions & {
   images?: boolean;
 };
 
+// linkify-it 6 ne reconnaît plus "beta.gouv.fr" sans schéma par défaut.
+function newParser(options: MarkdownIt.MarkdownItOptions) {
+  const parser = new MarkdownIt(options);
+  if (options.linkify) parser.linkify.set({ fuzzyLink: true });
+  return parser;
+}
+
 function decorateLinks(
   parser: MarkdownIt.MarkdownIt,
   { linkClass, externalLinks }: LinkOptions,
@@ -38,7 +45,7 @@ export function createSafeMarkdown({
   images = true,
   ...links
 }: SafeMarkdownOptions = {}): MarkdownIt.MarkdownIt {
-  const parser = new MarkdownIt({ html: false, linkify, typographer, breaks });
+  const parser = newParser({ html: false, linkify, typographer, breaks });
   if (!images) parser.disable("image");
   decorateLinks(parser, links);
   return parser;
@@ -81,7 +88,7 @@ export function createSanitizedMarkdown({
   breaks = false,
   ...links
 }: Omit<SafeMarkdownOptions, "images"> = {}) {
-  const parser = new MarkdownIt({ html: true, linkify, typographer, breaks });
+  const parser = newParser({ html: true, linkify, typographer, breaks });
   parser.disable("image");
   decorateLinks(parser, links);
   return {
