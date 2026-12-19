@@ -9,6 +9,7 @@ import {
   getMemberApiMissions,
   getUserBasicInfo,
   getUserStartups,
+  getMatrixIdByUserId
 } from "@/lib/kysely/queries/users";
 import { isUserActive } from "@/lib/member.utils";
 import { getAvatarUrl } from "@/lib/s3";
@@ -40,6 +41,7 @@ export const GET = withApiV1<{ id: string }>(
     };
 
     const member = memberBaseInfoToModel(dbUser);
+    const matrix_id = await getMatrixIdByUserId(dbUser.uuid);
     const avatar = await getAvatarUrl(dbUser.username);
     const isActive = isUserActive(member.missions);
 
@@ -70,6 +72,7 @@ export const GET = withApiV1<{ id: string }>(
       ...member,
       missions,
       avatar: avatar ?? null,
+      matrix_id: matrix_id ?? null,
       teams,
       startups,
       isActive,

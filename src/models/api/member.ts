@@ -101,6 +101,7 @@ export const memberDetailApiResponseSchema = z.object({
   bio: z.string().nullable().optional(),
   link: z.string().nullable().optional(),
   github: z.string().nullable().optional(),
+  matrix_id: z.string().nullable().optional(),
   primary_email: z.string().nullable(),
   secondary_email: z.string().nullable(),
   communication_email: z.nativeEnum(CommunicationEmailCode),
