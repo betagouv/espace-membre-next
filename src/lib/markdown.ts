@@ -14,7 +14,7 @@ type SafeMarkdownOptions = LinkOptions & {
 };
 
 function decorateLinks(
-  parser: MarkdownIt,
+  parser: MarkdownIt.MarkdownIt,
   { linkClass, externalLinks }: LinkOptions,
 ) {
   if (!linkClass && !externalLinks) return;
@@ -37,7 +37,7 @@ export function createSafeMarkdown({
   breaks = false,
   images = true,
   ...links
-}: SafeMarkdownOptions = {}): MarkdownIt {
+}: SafeMarkdownOptions = {}): MarkdownIt.MarkdownIt {
   const parser = new MarkdownIt({ html: false, linkify, typographer, breaks });
   if (!images) parser.disable("image");
   decorateLinks(parser, links);
