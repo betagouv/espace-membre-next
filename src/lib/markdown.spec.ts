@@ -1,6 +1,6 @@
 import { expect } from "chai";
 
-import { createSafeMarkdown } from "./markdown";
+import { createSafeMarkdown, createSanitizedMarkdown } from "./markdown";
 
 describe("createSafeMarkdown", () => {
   it("garde le markdown", () => {
@@ -35,5 +35,30 @@ describe("createSafeMarkdown", () => {
     expect(html).to.contain('class="fr-link"');
     expect(html).to.contain('target="_blank"');
     expect(html).to.contain('rel="noopener noreferrer"');
+  });
+});
+
+describe("createSanitizedMarkdown", () => {
+  const parser = createSanitizedMarkdown({
+    linkify: true,
+    linkClass: "fr-link--sm",
+    externalLinks: true,
+  });
+
+  it("garde le HTML de mise en forme", () => {
+    const html = parser.renderInline(
+      'Salle 3<br><b>Visio</b> : <a href="https://exemple.org">lien</a>',
+    );
+    expect(html).to.contain("<br>");
+    expect(html).to.contain("<b>Visio</b>");
+    expect(html).to.contain('href="https://exemple.org"');
+  });
+
+  it("filtre le HTML actif, y compris au rendu serveur", () => {
+    const html = parser.render(
+      '<script>alert(1)</script><img src=x onerror="alert(1)"><a href="javascript:alert(1)">x</a>',
+    );
+    expect(html).not.to.match(/<(script|img)\b/i);
+    expect(html).not.to.contain("javascript:");
   });
 });

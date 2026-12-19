@@ -1,5 +1,5 @@
 import { Table } from "@codegouvfr/react-dsfr/Table";
-import MarkdownIt from "markdown-it";
+import { createSafeMarkdown } from "@/lib/markdown";
 
 import { startupSchemaType } from "@/models/startup";
 import {
@@ -8,7 +8,7 @@ import {
   StartupUrl,
 } from "@/models/startupUrl";
 
-const mdParser = new MarkdownIt(/* Markdown-it options */);
+const mdParser = createSafeMarkdown();
 
 export const StartupDescription = ({
   startupInfos,

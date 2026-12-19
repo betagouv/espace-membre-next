@@ -58,7 +58,15 @@ const nextConfig = {
       },
     ];
   },
-  serverExternalPackages: ["knex", "pg", "pg-native", "sib-api-v3-sdk", "mjml"],
+  serverExternalPackages: [
+    "knex",
+    "pg",
+    "pg-native",
+    "sib-api-v3-sdk",
+    "mjml",
+    "isomorphic-dompurify",
+    "jsdom",
+  ],
   experimental: {
     serverActions: {
       bodySizeLimit: "10mb",

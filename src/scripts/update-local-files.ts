@@ -1,7 +1,7 @@
 import { detailedDiff } from "deep-object-diff";
 import { writeFile } from "fs/promises";
 import yaml from "js-yaml";
-import markdownit from "markdown-it";
+import { createSafeMarkdown } from "@/lib/markdown";
 import path from "path";
 
 import {
@@ -27,7 +27,7 @@ import {
   sanitizeExportedMarkdown,
 } from "@/lib/sanitizeExportedMarkdown";
 
-const md = markdownit({ html: true });
+const md = createSafeMarkdown();
 
 const getChanges = async (markdownData) => {
   const updates: any[] = [];

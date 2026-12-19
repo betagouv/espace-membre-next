@@ -6,26 +6,17 @@ import Card from "@codegouvfr/react-dsfr/Card";
 import Button from "@codegouvfr/react-dsfr/Button";
 import { format } from "date-fns";
 import { fr as frLocale } from "date-fns/locale/fr";
-import MarkdownIt from "markdown-it";
 import { CalendarResponse } from "@/lib/ical";
+import { createSanitizedMarkdown } from "@/lib/markdown";
 
 // @ts-ignore
 import "./EventsList.css";
 
-const mdParser = new MarkdownIt({
-  html: true,
+const mdParser = createSanitizedMarkdown({
   linkify: true,
-  highlight: function (str) {
-    console.log(str);
-    return "";
-  },
+  linkClass: "fr-link--sm",
+  externalLinks: true,
 });
-
-mdParser.renderer.rules.link_open = function (tokens, idx, options, env, self) {
-  tokens[idx].attrPush(["class", "fr-link--sm"]); // Add class
-  tokens[idx].attrPush(["target", "_blank"]); // Add class
-  return self.renderToken(tokens, idx, options);
-};
 
 const INITIAL_EVENTS_COUNT = 20;
 const excludedKeywords = [
