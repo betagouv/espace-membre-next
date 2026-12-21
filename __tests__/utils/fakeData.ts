@@ -50,11 +50,17 @@ interface FakeDataUser {
   teams?: string[];
 }
 
+interface FakeDataMatrixAccount {
+  user_id: string;
+  matrix_id: string;
+}
+
 export interface FakeDataInterface {
   users?: FakeDataUser[];
   startups?: FakeDataStartup[];
   incubators?: FakeDataIncubator[];
   teams?: FakeDataTeam[];
+  matrix_accounts?: FakeDataMatrixAccount[];
 }
 
 function checkNoReferenceToUndefinedData(data: FakeDataInterface) {
